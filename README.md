@@ -6,6 +6,44 @@
 
 ---
 
+## ⚡ Inicio Rápido (3 Pasos)
+
+### **Paso 1: Instalar dependencias**
+```bash
+pip install -r requirements.txt
+playwright install chromium
+```
+
+### **Paso 2: Ejecutar la aplicación**
+```bash
+python app.py
+```
+
+### **Paso 3: Abrir en navegador**
+```
+👉 http://localhost:5000
+```
+
+✅ **¡Ya está corriendo!**
+
+---
+
+## 📱 Cómo usar la App (Rápido)
+
+### **Consulta Individual**
+1. Ve a la pestaña **"Consulta Individual"**
+2. Ingresa un **DNI de 8 dígitos**
+3. Haz clic en **"Consultar Datos"**
+4. ✅ Obtienes los datos
+
+### **Consulta Masiva (Excel)**
+1. Ve a la pestaña **"Consulta Masiva"**
+2. Sube un archivo Excel con columna **"DNI"**
+3. Haz clic en **"Procesar Archivo"**
+4. ✅ Tabla con todos los resultados
+
+---
+
 ## ✨ Características
 
 | Función | Descripción |

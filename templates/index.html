@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta Electoral | ONPE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #4f46e5;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --success: #059669;
+            --warning: #d97706;
+            --error: #dc2626;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--primary);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 1rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .tab-btn {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #64748b;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        /* Formulario */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        input[type="text"],
+        input[type="file"] {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            transition: all 0.2s;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        input[type="text"]:focus,
+        input[type="file"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.9rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* Alertas */
+        .alert {
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        .alert.error {
+            background: #fef2f2;
+            color: var(--error);
+            border: 1px solid #fee2e2;
+        }
+
+        .alert.success {
+            background: #f0fdf4;
+            color: var(--success);
+            border: 1px solid #dcfce7;
+        }
+
+        .alert.info {
+            background: #f0f9ff;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+        }
+
+        /* Resultado individual */
+        .result-box {
+            margin-top: 1.5rem;
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 2px solid transparent;
+            animation: slideDown 0.3s ease;
+        }
+
+        .status-banner {
+            padding: 1rem;
+            text-align: center;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.9rem;
+        }
+
+        .result-box.is-miembro {
+            border-color: #86efac;
+        }
+
+        .result-box.is-miembro .status-banner {
+            background: #d1fae5;
+            color: var(--success);
+        }
+
+        .result-box.not-miembro {
+            border-color: #fcd34d;
+        }
+
+        .result-box.not-miembro .status-banner {
+            background: #fef3c7;
+            color: var(--warning);
+        }
+
+        .data-grid {
+            padding: 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            background: #fff;
+        }
+
+        .data-table {
+            padding: 1.5rem;
+            background: #fff;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .data-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 1rem 0;
+            border-bottom: 1px solid #e2e8f0;
+            align-items: center;
+        }
+
+        .data-row:last-child {
+            border-bottom: none;
+        }
+
+        .data-row .label {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0;
+        }
+
+        .data-row .value {
+            text-align: right;
+            font-weight: 600;
+            color: var(--accent);
+            font-size: 1rem;
+        }
+
+        .data-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .label {
+            font-size: 0.75rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 0.3rem;
+        }
+
+        .value {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* Tabla de resultados */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 1.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        thead {
+            background: var(--primary);
+            color: white;
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .status-badge.si {
+            background: #d1fae5;
+            color: var(--success);
+        }
+
+        .status-badge.no {
+            background: #fef3c7;
+            color: var(--warning);
+        }
+
+        .status-badge.error {
+            background: #fee2e2;
+            color: var(--error);
+        }
+
+        /* Loading */
+        .loader {
+            display: none;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 0.5rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* Animaciones */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.5rem; }
+            .card { padding: 1.5rem; }
+            .tabs { gap: 0; }
+            .tab-btn { padding: 0.75rem 1rem; font-size: 0.9rem; }
+            .data-grid { grid-template-columns: 1fr; }
+            table { font-size: 0.8rem; }
+            th, td { padding: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>🗳️ Consulta Electoral ONPE</h1>
+        <p>Sistema de consulta de locales de votación y miembros de mesa</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('individual')">
+            <i class="fas fa-single-user"></i> Consulta Individual
+        </button>
+        <button class="tab-btn" onclick="switchTab('masiva')">
+            <i class="fas fa-file-excel"></i> Consulta Masiva (Excel)
+        </button>
+    </div>
+
+    <!-- TAB 1: CONSULTA INDIVIDUAL -->
+    <div id="individual" class="tab-content active">
+        <div class="card">
+            <h2>Consultar DNI Individual</h2>
+            <form method="POST" action="/consulta" onsubmit="return individuoSubmit(event)">
+                <div class="form-group">
+                    <label for="dni">Número de DNI</label>
+                    <input type="text" id="dni" name="dni" placeholder="Ej: 12345678" maxlength="8" required pattern="\d{8}">
+                </div>
+                <button type="submit">Consultar Datos</button>
+            </form>
+
+            {% if error %}
+            <div class="alert error show">
+                <strong>⚠️ Error:</strong> {{ error }}
+            </div>
+            {% endif %}
+
+            {% if data %}
+            <div class="result-box {% if data.es_miembro_mesa == 'SÍ' %}is-miembro{% else %}not-miembro{% endif %}">
+                <div class="status-banner">
+                    {% if data.es_miembro_mesa == 'SÍ' %}
+                        ✅ Es Miembro de Mesa
+                    {% elif data.es_primer_suplente == 'SÍ' %}
+                        📋 Es Primer Suplente
+                    {% elif data.es_segundo_suplente == 'SÍ' %}
+                        📋 Es Segundo Suplente
+                    {% else %}
+                        ℹ️ No es Miembro de Mesa ni Suplente
+                    {% endif %}
+                </div>
+                <div class="data-table">
+                    <div class="data-row">
+                        <div class="label">Rol de mesa</div>
+                        <div class="value">
+                            {% if data.es_miembro_mesa == 'SÍ' %}
+                                MIEMBRO DE MESA
+                            {% elif data.es_primer_suplente == 'SÍ' %}
+                                PRIMER SUPLENTE
+                            {% elif data.es_segundo_suplente == 'SÍ' %}
+                                SEGUNDO SUPLENTE
+                            {% else %}
+                                NO ESPECIFICADO
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="data-row">
+                        <div class="label">Miembro de mesa</div>
+                        <div class="value">{{ data.es_miembro_mesa }}</div>
+                    </div>
+                </div>
+                <div class="data-grid">
+                    <div class="data-item">
+                        <span class="label">🆔 DNI</span>
+                        <span class="value">{{ data.dni }}</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="label">👤 Nombres y Apellidos</span>
+                        <span class="value">{{ data.nombres }}</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="label">🗺️ Región</span>
+                        <span class="value">{{ data.region }}</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="label">📍 Provincia</span>
+                        <span class="value">{{ data.provincia }}</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="label">🏛️ Distrito</span>
+                        <span class="value">{{ data.distrito }}</span>
+                    </div>
+                    <div class="data-item" style="grid-column: span 2;">
+                        <span class="label">🏢 Local de Votación</span>
+                        <span class="value">{{ data.local_votacion }}</span>
+                    </div>
+                    <div class="data-item" style="grid-column: span 2;">
+                        <span class="label">📬 Dirección</span>
+                        <span class="value">{{ data.direccion }}</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="label">🎯 N° de Mesa</span>
+                        <span class="value">{{ data.mesa }}</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="label">#️⃣ N° de Orden</span>
+                        <span class="value">{{ data.orden }}</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="label">🏗️ Pabellón</span>
+                        <span class="value">{{ data.pabellon }}</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="label">📊 Piso</span>
+                        <span class="value">{{ data.piso }}</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="label">🚪 Aula</span>
+                        <span class="value">{{ data.aula }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- TAB 2: CONSULTA MASIVA -->
+    <div id="masiva" class="tab-content">
+        <div class="card">
+            <h2>Consulta Masiva desde Excel</h2>
+            <p style="color: #64748b; margin-bottom: 1.5rem;">
+                Sube un archivo Excel con una columna de DNIs. El sistema consultará cada uno y te mostrará los resultados en una tabla.
+            </p>
+
+            <form id="formArchivo">
+                <div class="form-group">
+                    <label for="archivo">Selecciona archivo (Excel/CSV)</label>
+                    <input type="file" id="archivo" name="archivo" accept=".xlsx,.xls,.csv" required>
+                    <small style="color: #64748b; display: block; margin-top: 0.5rem;">
+                        ✓ Formatos soportados: .xlsx, .xls, .csv<br>
+                        ✓ Debe contener columna con nombre "DNI"
+                    </small>
+                </div>
+                <button type="submit">Procesar Archivo</button>
+            </form>
+
+            <div id="alertaArchivo" class="alert"></div>
+            <div id="loader" class="loader">
+                <div class="spinner"></div>
+                <p>Procesando DNIs... Por favor espera</p>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <p id="progreso" style="font-size: 0.9rem; color: #64748b; margin-top: 0.5rem;"></p>
+            </div>
+
+            <div id="resultados"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabName) {
+        // Ocultar todos los tabs
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        // Desactivar todos los botones
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        // Mostrar tab seleccionado
+        document.getElementById(tabName).classList.add('active');
+        
+        // Activar botón correspondiente
+        event.target.classList.add('active');
+    }
+
+    function individuoSubmit(e) {
+        // Dejar que el form se envíe normalmente
+        return true;
+    }
+
+    // Manejo de consulta masiva
+    document.getElementById('formArchivo').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const archivo = document.getElementById('archivo').files[0];
+        if (!archivo) {
+            mostrarAlerta('Selecciona un archivo', 'error');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('archivo', archivo);
+
+        // Mostrar loading
+        document.getElementById('loader').style.display = 'block';
+        document.getElementById('resultados').innerHTML = '';
+        document.getElementById('alertaArchivo').classList.remove('show');
+
+        try {
+            const response = await fetch('/procesar-archivo', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+            document.getElementById('loader').style.display = 'none';
+
+            if (response.ok) {
+                mostrarAlerta(`✓ ${data.message}`, 'success');
+                mostrarTablaResultados(data.resultados);
+            } else {
+                mostrarAlerta(`✗ ${data.message}`, 'error');
+            }
+        } catch (error) {
+            document.getElementById('loader').style.display = 'none';
+            mostrarAlerta(`Error: ${error.message}`, 'error');
+        }
+    });
+
+    function mostrarAlerta(mensaje, tipo) {
+        const alerta = document.getElementById('alertaArchivo');
+        alerta.textContent = mensaje;
+        alerta.className = `alert ${tipo} show`;
+    }
+
+    function mostrarTablaResultados(resultados) {
+        const contenedor = document.getElementById('resultados');
+        
+        if (!resultados || resultados.length === 0) {
+            contenedor.innerHTML = '<p style="color: #64748b;">No hay resultados para mostrar.</p>';
+            return;
+        }
+
+        let html = `
+            <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Resultados (${resultados.length} registros)</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>DNI</th>
+                            <th>Nombres</th>
+                            <th>Rol de Mesa</th>
+                            <th>Región</th>
+                            <th>Provincia</th>
+                            <th>Distrito</th>
+                            <th>Local</th>
+                            <th>Dirección</th>
+                            <th>Mesa</th>
+                            <th>Orden</th>
+                            <th>Pab.</th>
+                            <th>Piso</th>
+                            <th>Aula</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+
+        resultados.forEach(resultado => {
+            // Determinar el rol de mesa
+            let rolDeMesa = 'No especificado';
+            let badgeClase = 'error';
+            
+            if (resultado.es_miembro_mesa === 'SÍ') {
+                rolDeMesa = 'Miembro de Mesa';
+                badgeClase = 'si';
+            } else if (resultado.es_primer_suplente === 'SÍ') {
+                rolDeMesa = 'Primer Suplente';
+                badgeClase = 'si';
+            } else if (resultado.es_segundo_suplente === 'SÍ') {
+                rolDeMesa = 'Segundo Suplente';
+                badgeClase = 'si';
+            } else {
+                rolDeMesa = 'No especificado';
+                badgeClase = 'error';
+            }
+            
+            html += `
+                <tr>
+                    <td><strong>${resultado.dni}</strong></td>
+                    <td>${resultado.nombres || '-'}</td>
+                    <td><span class="status-badge ${badgeClase}">${rolDeMesa}</span></td>
+                    <td>${resultado.region || '-'}</td>
+                    <td>${resultado.provincia || '-'}</td>
+                    <td>${resultado.distrito || '-'}</td>
+                    <td>${resultado.local_votacion || '-'}</td>
+                    <td class="elipsis">${resultado.direccion || '-'}</td>
+                    <td>${resultado.mesa || '-'}</td>
+                    <td>${resultado.orden || '-'}</td>
+                    <td>${resultado.pabellon || '-'}</td>
+                    <td>${resultado.piso || '-'}</td>
+                    <td>${resultado.aula || '-'}</td>
+                </tr>
+            `;
+        });
+
+        html += `
+                    </tbody>
+                </table>
+            </div>
+        `;
+
+        contenedor.innerHTML = html;
+    }
+</script>
+
+</body>
+</html>

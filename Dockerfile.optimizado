@@ -1,0 +1,39 @@
+# Imagen base optimizada para Playwright + Flask
+FROM python:3.11-slim
+
+LABEL maintainer="betuel@ejemplo.com" \
+      description="Aplicación ONPE Consulta con Playwright" \
+      version="1.2.0"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    g++ \
+    libssl3 \
+    libffi8 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Establecer directorio de trabajo
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt && \
+    playwright install chromium && \
+    playwright install-deps
+
+COPY app.py scraper.py ./
+COPY templates ./templates
+
+# Crear usuario no-root y carpeta uploads
+RUN useradd -m -u 1000 appuser && \
+    mkdir -p uploads && \
+    chown -R appuser:appuser /app
+USER appuser
+
+EXPOSE 5000
+
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/').read()" || exit 1
+
+CMD ["python", "app.py"]
+
