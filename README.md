@@ -4,8 +4,8 @@
 
 > ⚡ **Automatización de búsquedas individuales y masivas con extracción de datos en tiempo real**
 
----
-## ⚡ Inicio Rápido (Pasos)
+---````md
+## ⚡ Inicio Rápido (3 Pasos)
 
 ### **Paso 1: Crear y activar entorno virtual + instalar dependencias**
 ```bash
@@ -19,9 +19,25 @@ source venv/bin/activate
 
 pip install -r requirements.txt
 playwright install chromium
-✅ **¡Ya está corriendo!**
+````
 
----
+### **Paso 2: Ejecutar la aplicación**
+
+```bash
+python app.py
+```
+
+### **Paso 3: Abrir en navegador**
+
+```
+👉 http://localhost:5000
+```
+
+✅ **¡Ya está corriendo con entorno virtual!**
+
+```
+```
+
 
 ## 📱 Cómo usar la App (Rápido)
 
