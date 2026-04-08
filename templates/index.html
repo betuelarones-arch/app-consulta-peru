@@ -689,9 +689,28 @@
                     </tbody>
                 </table>
             </div>
+            <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                <button type="button" onclick="descargarExcel()" style="background: #1e7e34; flex: 1; min-width: 200px;">
+                    <i class="fas fa-file-excel"></i> Descargar Excel
+                </button>
+                <button type="button" onclick="limpiarResultados()" style="background: #64748b; flex: 1; min-width: 200px;">
+                    <i class="fas fa-trash"></i> Limpiar
+                </button>
+            </div>
         `;
 
         contenedor.innerHTML = html;
+    }
+
+    function descargarExcel() {
+        // Redirigir al endpoint de descarga Excel
+        window.location.href = '/descargar-excel';
+    }
+
+    function limpiarResultados() {
+        document.getElementById('resultados').innerHTML = '';
+        document.getElementById('archivo').value = '';
+        document.getElementById('alertaArchivo').classList.remove('show');
     }
 </script>
 
